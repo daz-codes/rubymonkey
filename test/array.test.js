@@ -772,3 +772,28 @@ describe("first_ and last_", () => {
     assert.deepStrictEqual([1, 2].last_(5), [1, 2]);
   });
 });
+
+describe("index and find_index", () => {
+  it("index should return the index of the first matching value", () => {
+    assert.strictEqual(["a", "b", "c", "b"].index("b"), 1);
+  });
+  it("index should return the index of the first element matching a function", () => {
+    assert.strictEqual([1, 2, 3, 4].index((n) => n > 2), 2);
+  });
+  it("index should pass the element's index to the function", () => {
+    assert.strictEqual([5, 5, 5].index((_, i) => i === 2), 2);
+  });
+  it("index should return undefined when nothing matches", () => {
+    assert.strictEqual(["a", "b"].index("z"), undefined);
+    assert.strictEqual([1, 2].index((n) => n > 10), undefined);
+    assert.strictEqual([].index(1), undefined);
+  });
+  it("index should return 0, not undefined, for a match at the start", () => {
+    assert.strictEqual([0, 1].index(0), 0);
+  });
+  it("find_index should be an alias of index", () => {
+    assert.strictEqual(["a", "b", "c"].find_index("c"), 2);
+    assert.strictEqual([1, 2, 3].find_index((n) => n.even), 1);
+    assert.strictEqual([1, 3].find_index((n) => n.even), undefined);
+  });
+});
