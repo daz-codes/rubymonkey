@@ -254,3 +254,120 @@ describe("eql", function () {
     assert.equal("hello".eql("hello "), false);
   });
 });
+
+describe("index", function () {
+  it("returns the position of the first matching substring", function () {
+    assert.strictEqual("..#..#".index("#"), 2);
+    assert.strictEqual("hello".index("ll"), 2);
+  });
+  it("returns 0, not undefined, for a match at the start", function () {
+    assert.strictEqual("#..".index("#"), 0);
+  });
+  it("returns undefined when there is no match", function () {
+    assert.strictEqual("....".index("#"), undefined);
+    assert.strictEqual("".index("a"), undefined);
+  });
+  it("accepts a regular expression", function () {
+    assert.strictEqual("abc123".index(/\d/), 3);
+    assert.strictEqual("abc".index(/\d/), undefined);
+  });
+  it("starts searching from an offset", function () {
+    assert.strictEqual("..#..#".index("#", 3), 5);
+    assert.strictEqual("..#..#".index(/#/, 3), 5);
+    assert.strictEqual("..#..".index("#", 3), undefined);
+  });
+  it("counts a negative offset from the end", function () {
+    assert.strictEqual("#..#.".index("#", -2), 3);
+  });
+  it("returns undefined for an offset outside the string", function () {
+    assert.strictEqual("abc".index("a", 10), undefined);
+    assert.strictEqual("abc".index("a", -10), undefined);
+  });
+  it("does not change the lastIndex of a global regexp passed in", function () {
+    const re = /b/g;
+    assert.strictEqual("abcb".index(re, 2), 3);
+    assert.strictEqual(re.lastIndex, 0);
+  });
+});
+
+describe("index with unusual arguments", function () {
+  it("ignores the sticky flag and keeps scanning forward", function () {
+    assert.strictEqual("abcb".index(/b/y, 2), 3);
+  });
+  it("throws a TypeError for a pattern that is not a string or RegExp", function () {
+    assert.throws(() => "a1".index(1), TypeError);
+  });
+});
+
+describe("rindex", function () {
+  it("returns the position of the last matching substring", function () {
+    assert.strictEqual("..#..#".rindex("#"), 5);
+    assert.strictEqual("abcabc".rindex("abc"), 3);
+  });
+  it("returns undefined when there is no match", function () {
+    assert.strictEqual("hello".rindex("z"), undefined);
+    assert.strictEqual("".rindex("a"), undefined);
+  });
+  it("searches backwards from an offset", function () {
+    assert.strictEqual("..#..#".rindex("#", 4), 2);
+    assert.strictEqual("abcabc".rindex("abc", 2), 0);
+  });
+  it("counts a negative offset from the end", function () {
+    assert.strictEqual("hello".rindex("l", -3), 2);
+    assert.strictEqual("hello".rindex("h", -10), undefined);
+  });
+  it("treats an offset past the end as the end", function () {
+    assert.strictEqual("hello".rindex("o", 100), 4);
+  });
+  it("returns the length for an empty substring", function () {
+    assert.strictEqual("hello".rindex(""), 5);
+  });
+  it("accepts a regular expression", function () {
+    assert.strictEqual("abc123".rindex(/\d/), 5);
+    assert.strictEqual("hello".rindex(/l+/), 3);
+    assert.strictEqual("hello".rindex(/l+/, 2), 2);
+    assert.strictEqual("abc".rindex(/\d/), undefined);
+  });
+  it("does not change the lastIndex of a global regexp passed in", function () {
+    const re = /b/g;
+    assert.strictEqual("abcb".rindex(re), 3);
+    assert.strictEqual(re.lastIndex, 0);
+  });
+  it("throws a TypeError for a pattern that is not a string or RegExp", function () {
+    assert.throws(() => "a1".rindex(1), TypeError);
+  });
+});
+
+describe("emoji count as one character, like Ruby", function () {
+  it("size", function () {
+    assert.strictEqual("hi😀".size, 3);
+  });
+  it("reverse keeps emoji whole", function () {
+    assert.strictEqual("hi😀".reverse, "😀ih");
+  });
+  it("chars", function () {
+    assert.deepStrictEqual("hi😀".chars, ["h", "i", "😀"]);
+  });
+  it("first and last", function () {
+    assert.strictEqual("😀hi".first, "😀");
+    assert.strictEqual("hi😀".last, "😀");
+  });
+  it("first_ and last_", function () {
+    assert.strictEqual("😀😀😀".first_(2), "😀😀");
+    assert.strictEqual("hi😀".last_(1), "😀");
+  });
+  it("upcase_first leaves a leading emoji alone", function () {
+    assert.strictEqual("😀hi".upcase_first, "😀hi");
+  });
+  it("index and rindex give character positions", function () {
+    assert.strictEqual("😀a😀b".index("b"), 3);
+    assert.strictEqual("😀😀#".index("#", -1), 2);
+    assert.strictEqual("a😀b".index(/b/), 2);
+    assert.strictEqual("😀a😀a".rindex("a"), 3);
+    assert.strictEqual("😀a😀a".rindex("a", 2), 1);
+    assert.strictEqual("a😀b😀c".rindex(/😀/), 3);
+  });
+  it("emoji built from several code points count as several, as in Ruby", function () {
+    assert.strictEqual("👍🏽".size, 2);
+  });
+});
