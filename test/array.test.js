@@ -797,3 +797,19 @@ describe("index and find_index", () => {
     assert.strictEqual([1, 3].find_index((n) => n.even), undefined);
   });
 });
+
+describe("to", () => {
+  it("returns elements up to and including an index", () => {
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(0), [1]);
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(2), [1, 2, 3]);
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(10), [1, 2, 3, 4, 5]);
+  });
+  it("counts a negative index from the end", () => {
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(-2), [1, 2, 3, 4]);
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(-5), [1]);
+  });
+  it("returns an empty array when the index is before the start", () => {
+    assert.deepStrictEqual([1, 2, 3, 4, 5].to(-6), []);
+    assert.deepStrictEqual([].to(0), []);
+  });
+});

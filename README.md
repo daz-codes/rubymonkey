@@ -427,19 +427,38 @@ Returns the quotient of the number divided by n.
 
 # String Methods
 
+## Characters and emoji
+
+Like Ruby, rubymonkey's string methods count characters, so an emoji counts as one character. JavaScript itself counts most emoji as two, so `"hi😀".length` is `4`, but `"hi😀".size` is `3`.
+
+This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
+
+```javascript
+"hi😀".size;          // 3   ("hi😀".length is 4)
+"hi😀".reverse;       // "😀ih"
+"hi😀".last;          // "😀"
+"😀a😀b".index("b");  // 3
+```
+
+Some emoji are built from more than one character, and they count as more than one, exactly as in Ruby. For example, a thumbs up with a skin tone (👍🏽) and a flag (🇬🇧) each count as two.
+
+JavaScript's own string features still count emoji as two: `length`, `str[i]`, `slice` and `indexOf` all do. So a position from `index` can point to the wrong place if you pass it to `slice` on a string containing emoji. Stick to rubymonkey's methods when working with positions in such strings.
+
 ## `string.reverse`
 
 Returns the string reversed.
 
 ```javascript
 "hello".reverse;  // "olleh"
+"hi😀".reverse;   // "😀ih"
 ```
 
 ## `string.size`
-Returns the length of the string.
+Returns the number of characters in the string. Unlike `length`, an emoji counts as one character.
 
 ```javascript
 "hello".size;  // 5
+"hi😀".size;   // 3
 ```
 
 ## `string.to_i`
@@ -541,6 +560,7 @@ Returns an array of individual characters.
 
 ```javascript
 "hello".chars;  // ["h", "e", "l", "l", "o"]
+"hi😀".chars;   // ["h", "i", "😀"]
 ```
 
 ## `string.count(substring)`
@@ -565,6 +585,58 @@ Checks if the string ends with the given substring.
 "hello world".ends_with("world");  // true
 ```
 
+## `string.index(pattern, start?)`
+Returns the position of the first match of `pattern`, or `undefined` if there is no match (never `-1`). `pattern` can be a string or a regular expression.
+
+Searching begins at position `start` (default `0`). A negative `start` counts back from the end of the string.
+
+```javascript
+"..#..#".index("#");      // 2
+"..#..#".index("#", 3);   // 5
+"#..#.".index("#", -2);   // 3
+"abc123".index(/\d/);     // 3
+"....".index("#");        // undefined
+"😀a😀b".index("b");      // 3
+```
+
+Passing anything other than a string or regular expression throws a `TypeError`, as in Ruby.
+
+## `string.rindex(pattern, start?)`
+Returns the position of the last match of `pattern`, or `undefined` if there is no match. `pattern` can be a string or a regular expression.
+
+Searching goes backwards from position `start` (default: the end of the string). A negative `start` counts back from the end.
+
+```javascript
+"..#..#".rindex("#");     // 5
+"..#..#".rindex("#", 4);  // 2
+"hello".rindex("l", -3);  // 2
+"abc123".rindex(/\d/);    // 5
+"hello".rindex("z");      // undefined
+```
+
+## `string.from(n)`
+Returns the string from position `n` to the end. A negative `n` counts back from the end. Returns `undefined` if `n` is outside the string, as Rails does.
+
+```javascript
+"hello".from(2);    // "llo"
+"hello".from(-2);   // "lo"
+"hello".from(5);    // ""
+"hello".from(6);    // undefined
+"hi😀x".from(2);    // "😀x"
+```
+
+## `string.to(n)`
+Returns the string from the start up to and including position `n`. A negative `n` counts back from the end.
+
+```javascript
+"hello".to(2);    // "hel"
+"hello".to(-2);   // "hell"
+"hello".to(10);   // "hello"
+"hi😀x".to(2);    // "hi😀"
+```
+
+Both throw a `TypeError` if `n` isn't a whole number. That includes `undefined`, which you get from `index` when there's no match.
+
 ## `string.first`
 Returns the first character of the string.
 
@@ -576,8 +648,8 @@ Returns the first character of the string.
 Returns the first n characters of the string.
 
 ```javascript
-"hello".first(2);  // "he"
-"hello".first(5);   // "hello"
+"hello".first_(2);  // "he"
+"hello".first_(5);  // "hello"
 ```
 
 ## `string.last`
@@ -803,6 +875,18 @@ Returns a new array starting from index n.
 
 ```javascript
 [10, 20, 30, 40].from(2); // [30, 40]
+```
+
+### `array.to(n)`
+
+Returns a new array from the start up to and including index n. A negative n counts back from the end.
+
+```javascript
+[10, 20, 30, 40].to(1);   // [10, 20]
+[10, 20, 30, 40].to(-2);  // [10, 20, 30]
+[10, 20, 30, 40].to(10);  // [10, 20, 30, 40]
+[10, 20, 30, 40].to(-5);  // []
+```
 
 ### `array.product(arr)`
 
@@ -977,6 +1061,20 @@ Returns undefined if any step in the chain is missing.
 ```javascript
 [ { a: { b: 10 } } ].dig(0, "a", "b"); // 10
 [ { a: {} } ].dig(0, "a", "c"); // undefined
+```
+
+### `array.index(value)` & `array.index(func)`
+
+Returns the position of the first element equal to `value`, or `undefined` if there is no match (never `-1`).
+
+Pass a function instead to get the position of the first element for which it returns true. Like `findIndex`, the function also receives each element's position.
+
+`find_index` is an alias.
+
+```javascript
+["a", "b", "c", "b"].index("b");     // 1
+[1, 2, 3, 4].index(n => n > 2);      // 2
+[1, 3, 5].find_index(n => n.even);   // undefined
 ```
 
 ### `array.eql(arr)`

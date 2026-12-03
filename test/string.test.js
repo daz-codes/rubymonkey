@@ -371,3 +371,35 @@ describe("emoji count as one character, like Ruby", function () {
     assert.strictEqual("👍🏽".size, 2);
   });
 });
+
+describe("from and to", function () {
+  it("from returns the string from a position to the end", function () {
+    assert.strictEqual("hello".from(0), "hello");
+    assert.strictEqual("hello".from(2), "llo");
+    assert.strictEqual("hello".from(5), "");
+  });
+  it("from counts a negative position from the end", function () {
+    assert.strictEqual("hello".from(-2), "lo");
+  });
+  it("from returns undefined for a position outside the string", function () {
+    assert.strictEqual("hello".from(6), undefined);
+    assert.strictEqual("hello".from(-6), undefined);
+  });
+  it("to returns the string up to and including a position", function () {
+    assert.strictEqual("hello".to(0), "h");
+    assert.strictEqual("hello".to(2), "hel");
+    assert.strictEqual("hello".to(10), "hello");
+  });
+  it("to counts a negative position from the end", function () {
+    assert.strictEqual("hello".to(-2), "hell");
+    assert.strictEqual("hello".to(-6), "");
+  });
+  it("count emoji as one character", function () {
+    assert.strictEqual("hi😀x".from(2), "😀x");
+    assert.strictEqual("hi😀x".to(2), "hi😀");
+  });
+  it("throw a TypeError when the position is not an integer", function () {
+    assert.throws(() => "hello".from(undefined), TypeError);
+    assert.throws(() => "hello".to("2"), TypeError);
+  });
+});
