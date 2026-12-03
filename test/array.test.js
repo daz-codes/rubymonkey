@@ -178,6 +178,14 @@ describe("from", function () {
   it("should return an empty array if the array is empty", function () {
     assert.deepStrictEqual([].from(45), []);
   });
+  it("should count a negative index from the end", function () {
+    assert.deepStrictEqual([1, 2, 3, 4, 5].from(-2), [4, 5]);
+    assert.deepStrictEqual([1, 2, 3, 4, 5].from(-5), [1, 2, 3, 4, 5]);
+  });
+  it("should return an empty array when the index is before the start", function () {
+    assert.deepStrictEqual([1, 2, 3, 4, 5].from(-6), []);
+    assert.deepStrictEqual([1, 2, 3, 4, 5].from(-10), []);
+  });
 });
 
 // Test for `combination`
@@ -811,5 +819,17 @@ describe("to", () => {
   it("returns an empty array when the index is before the start", () => {
     assert.deepStrictEqual([1, 2, 3, 4, 5].to(-6), []);
     assert.deepStrictEqual([].to(0), []);
+  });
+});
+
+describe("each_with_index", () => {
+  it("calls the function with each element and its index", () => {
+    const seen = [];
+    ["a", "b", "c"].each_with_index((x, i) => seen.push(`${i}:${x}`));
+    assert.deepStrictEqual(seen, ["0:a", "1:b", "2:c"]);
+  });
+  it("returns the array itself", () => {
+    const arr = [1, 2];
+    assert.strictEqual(arr.each_with_index(() => {}), arr);
   });
 });

@@ -871,10 +871,13 @@ Extracts values of the given property from an array of objects.
 
 ### `array.from(n)`
 
-Returns a new array starting from index n.
+Returns a new array starting from index n. A negative n counts back from the end.
 
 ```javascript
-[10, 20, 30, 40].from(2); // [30, 40]
+[10, 20, 30, 40].from(2);   // [30, 40]
+[10, 20, 30, 40].from(-1);  // [40]
+[10, 20, 30, 40].from(10);  // []
+[10, 20, 30, 40].from(-5);  // []
 ```
 
 ### `array.to(n)`
@@ -1095,6 +1098,17 @@ Maps the array with func and removes null/undefined values (.compact).
 ```javascript
 [1, 2, 3].filter_map(n => (n % 2 === 0 ? n * 2 : null)); 
 // [4]
+```
+
+### `array.each_with_index(func)`
+
+Calls func with each element and its index, then returns the array, as Ruby does.
+
+```javascript
+["a", "b"].each_with_index((x, i) => console.log(`${i}: ${x}`));
+// 0: a
+// 1: b
+// returns ["a", "b"]
 ```
 
 ### `array.each_with_object(obj, func)`
