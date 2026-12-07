@@ -209,9 +209,22 @@ describe("Array.prototype.combination", () => {
     assert.deepStrictEqual(arr.combination(5), []);
   });
 
+  it("should keep elements that are arrays intact", () => {
+    assert.deepStrictEqual([[0, 2], [1, 4], [2, 1]].combination(2), [
+      [[0, 2], [1, 4]],
+      [[0, 2], [2, 1]],
+      [[1, 4], [2, 1]],
+    ]);
+  });
+
+  it("should return one empty combination for n = 0, like Ruby", () => {
+    assert.deepStrictEqual([1, 2, 3].combination(0), [[]]);
+    assert.deepStrictEqual([].combination(0), [[]]);
+  });
+
   it("should return an empty array for invalid n", () => {
     const arr = [1, 2, 3];
-    assert.deepStrictEqual(arr.combination(0), []);
+    assert.deepStrictEqual(arr.combination(-1), []);
     assert.deepStrictEqual(arr.combination(4), []);
   });
 });
@@ -704,14 +717,30 @@ describe("multiply", () => {
 });
 
 describe("flatten", () => {
-  it("should flatten nested arrays by one level", () => {
+  it("should flatten nested arrays", () => {
     assert.deepStrictEqual([[1, 2], [3, 4]].flatten, [1, 2, 3, 4]);
   });
-  it("should only flatten one level deep", () => {
-    assert.deepStrictEqual([[1, [2, 3]], [4]].flatten, [1, [2, 3], 4]);
+  it("should flatten every level, like Ruby", () => {
+    assert.deepStrictEqual([1, [2, [3, [4]]]].flatten, [1, 2, 3, 4]);
   });
   it("should handle empty arrays", () => {
     assert.deepStrictEqual([].flatten, []);
+  });
+});
+
+describe("flatten_", () => {
+  const nested = [1, [2, [3, [4]]]];
+  it("should flatten to the given depth", () => {
+    assert.deepStrictEqual(nested.flatten_(1), [1, 2, [3, [4]]]);
+    assert.deepStrictEqual(nested.flatten_(2), [1, 2, 3, [4]]);
+  });
+  it("should return a copy for depth 0", () => {
+    assert.deepStrictEqual(nested.flatten_(0), nested);
+    assert.notStrictEqual(nested.flatten_(0), nested);
+  });
+  it("should flatten every level with no depth or a negative depth", () => {
+    assert.deepStrictEqual(nested.flatten_(), [1, 2, 3, 4]);
+    assert.deepStrictEqual(nested.flatten_(-1), [1, 2, 3, 4]);
   });
 });
 

@@ -901,10 +901,13 @@ Returns all possible combinations of elements from both arrays.
 
 ### `array.combination(n)`
 
-Returns all possible combinations of n elements.
+Returns all possible combinations of n elements. Elements that are arrays stay whole.
 
 ```javascript
-[1, 2, 3].combination(2); // [[1,2], [1,3], [2,3]]
+[1, 2, 3].combination(2);         // [[1,2], [1,3], [2,3]]
+[[0, 2], [1, 4]].combination(2);  // [[[0,2], [1,4]]]
+[1, 2, 3].combination(0);         // [[]]
+[1, 2, 3].combination(4);         // []
 ```
 
 ### `array.tally()`
@@ -1005,10 +1008,20 @@ Returns a sorted copy of the array (numeric sort).
 
 ### `array.flatten`
 
-Flattens nested arrays by one level.
+Flattens nested arrays completely, as Ruby's `flatten` does.
 
 ```javascript
-[[1, 2], [3, [4, 5]]].flatten; // [1, 2, 3, [4, 5]]
+[[1, 2], [3, [4, 5]]].flatten; // [1, 2, 3, 4, 5]
+```
+
+### `array.flatten_(depth)`
+
+Flattens nested arrays to the given depth, like Ruby's `flatten(depth)`. With no depth, or a negative one, it flattens completely.
+
+```javascript
+[1, [2, [3, [4]]]].flatten_(1);  // [1, 2, [3, [4]]]
+[1, [2, [3, [4]]]].flatten_(2);  // [1, 2, 3, [4]]
+[1, [2, [3, [4]]]].flatten_();   // [1, 2, 3, 4]
 ```
 
 ### `array.drop(n)`
