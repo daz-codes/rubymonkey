@@ -1,6 +1,6 @@
 {
   "name": "rubymonkey",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Monkey patching JavaScript to make it more Ruby!",
   "main": "index.js",
   "type": "module",
