@@ -431,7 +431,7 @@ Returns the quotient of the number divided by n.
 
 Like Ruby, rubymonkey's string methods count characters, so an emoji counts as one character. JavaScript itself counts most emoji as two, so `"hi😀".length` is `4`, but `"hi😀".size` is `3`.
 
-This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `delete`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
+This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `delete`, `squeeze`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
 
 ```javascript
 "hi😀".size;          // 3   ("hi😀".length is 4)
@@ -510,6 +510,23 @@ Removes leading, trailing, and multiple consecutive spaces.
 
 ```javascript
 "  Hello    world   ".squish;  // "Hello world"
+```
+
+## `string.squeeze`
+Collapses each run of the same character into one, as Ruby's `squeeze` does.
+
+```javascript
+"mississippi".squeeze;  // "misisipi"
+"aaabbbaaa".squeeze;    // "aba"
+```
+
+## `string.squeeze_(...selectors)`
+Like `squeeze`, but only collapses runs of characters in `selectors`, like Ruby's `squeeze("a-z")`. Selectors follow the same rules as [`delete`](#stringdeleteselectors): ranges, a leading `^` for "everything except", and several selectors meaning characters in all of them.
+
+```javascript
+"mississippi".squeeze_("sp");      // "misisipi"
+"aabbcc".squeeze_("a-b");          // "abcc"
+"aabbcc".squeeze_("a-z", "^b");    // "abbc"
 ```
 
 ## `string.blank`

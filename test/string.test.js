@@ -443,3 +443,28 @@ describe("delete", function () {
     assert.strictEqual("".delete("z-a"), "");
   });
 });
+
+describe("squeeze and squeeze_", function () {
+  it("squeeze collapses runs of the same character", function () {
+    assert.strictEqual("mississippi".squeeze, "misisipi");
+    assert.strictEqual("aaabbbaaa".squeeze, "aba");
+    assert.strictEqual("".squeeze, "");
+  });
+  it("squeeze treats an emoji as one character", function () {
+    assert.strictEqual("😀😀a".squeeze, "😀a");
+  });
+  it("squeeze_ only collapses runs of characters in the selectors", function () {
+    assert.strictEqual("mississippi".squeeze_("sp"), "misisipi");
+    assert.strictEqual("aabbcc".squeeze_("a-b"), "abcc");
+    assert.strictEqual("aabbcc".squeeze_("a-z", "^b"), "abbc");
+  });
+  it("squeeze_ with no selectors collapses every run", function () {
+    assert.strictEqual("aabbcc".squeeze_(), "abc");
+  });
+  it("squeeze_ throws for a backwards range, even on an empty string", function () {
+    assert.throws(() => "".squeeze_("z-a"), RangeError);
+  });
+  it("squeeze_ throws a TypeError for a selector that is not a string", function () {
+    assert.throws(() => "aa".squeeze_(1), TypeError);
+  });
+});
