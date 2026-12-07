@@ -403,3 +403,43 @@ describe("from and to", function () {
     assert.throws(() => "hello".to("2"), TypeError);
   });
 });
+
+describe("delete", function () {
+  it("removes every occurrence of the given characters", function () {
+    assert.strictEqual("what? why?".delete("?"), "what why");
+    assert.strictEqual("a?b!c".delete("?!"), "abc");
+  });
+  it("supports ranges", function () {
+    assert.strictEqual("abcxyz".delete("a-c"), "xyz");
+  });
+  it("treats a leading ^ as everything except", function () {
+    assert.strictEqual("a^b".delete("^a"), "a");
+    assert.strictEqual("a^b".delete("^"), "ab");
+  });
+  it("treats - at either end as a literal -", function () {
+    assert.strictEqual("a-b".delete("a-"), "b");
+    assert.strictEqual("a-b".delete("-a"), "b");
+  });
+  it("lets a backslash escape the next character", function () {
+    assert.strictEqual("a-^b".delete("\\-"), "a^b");
+    assert.strictEqual("a-^b".delete("\\^a"), "-b");
+  });
+  it("only deletes characters in every selector when given several", function () {
+    assert.strictEqual("hello world".delete("l", "lo"), "heo word");
+    assert.strictEqual("hello".delete("a-z", "^l"), "ll");
+  });
+  it("treats an emoji as one character", function () {
+    assert.strictEqual("a😀b".delete("😀"), "ab");
+    assert.strictEqual("a😀b".delete("^😀"), "😀");
+  });
+  it("throws a RangeError for a backwards range", function () {
+    assert.throws(() => "abc".delete("z-a"), RangeError);
+  });
+  it("throws a TypeError with no selectors or a selector that is not a string", function () {
+    assert.throws(() => "abc".delete(), TypeError);
+    assert.throws(() => "abc".delete(1), TypeError);
+  });
+  it("returns an empty string for an empty string, without checking selectors", function () {
+    assert.strictEqual("".delete("z-a"), "");
+  });
+});

@@ -431,7 +431,7 @@ Returns the quotient of the number divided by n.
 
 Like Ruby, rubymonkey's string methods count characters, so an emoji counts as one character. JavaScript itself counts most emoji as two, so `"hi😀".length` is `4`, but `"hi😀".size` is `3`.
 
-This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
+This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `delete`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
 
 ```javascript
 "hi😀".size;          // 3   ("hi😀".length is 4)
@@ -570,6 +570,27 @@ Returns the number of times substring appears in the string.
 ```javascript
 "hello world".count("l");  // 3
 ```
+
+## `string.delete(...selectors)`
+
+Returns a copy of the string with every character in `selectors` removed, as Ruby's `delete` does. Each selector is a set of characters, not a piece of text:
+
+- `"?!"` removes every `?` and every `!`.
+- `"a-z"` is a range.
+- A leading `^` means every character except those listed. On its own, `"^"` just means `^`.
+- A `-` at the start or end is a plain `-`, and `\` makes the next character plain.
+
+With more than one selector, only characters in all of them are removed.
+
+```javascript
+"what? why?".delete("?");          // "what why"
+"a?b!c".delete("?!");              // "abc"
+"abcxyz".delete("a-c");            // "xyz"
+"a^b".delete("^a");                // "a"
+"hello world".delete("l", "lo");   // "heo word"
+```
+
+A backwards range like `"z-a"` throws a `RangeError`, and a selector that isn't a string throws a `TypeError`.
 
 ## `string.starts_with(substring)`
 Checks if the string starts with the given substring.
