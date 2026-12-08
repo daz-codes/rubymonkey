@@ -1308,6 +1308,7 @@ Checks if an object has a given key.
 ```javascript
 ({ a: 1 }).has_key("a");  // true
 ({ a: 1 }).has_key("b");  // false
+({ 0: "b" }).has_key(0);  // true (number keys work too)
 ```
 
 ## `object.has_value(value)`

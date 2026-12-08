@@ -196,6 +196,19 @@ describe("Monkey patched Object methods", function () {
     it("should return false if object does not have the key", function () {
       assert.equal(obj.has_key("z"), false);
     });
+
+    it("should find number keys, which JavaScript stores as strings", function () {
+      const hash = { 0: "b", 1: "o" };
+      assert.equal(hash.has_key(0), true);
+      assert.equal(hash.has_key("1"), true);
+      assert.equal(hash.has_key(2), false);
+      assert.equal(hash.includes(0), true);
+    });
+
+    it("should not count inherited properties as keys", function () {
+      assert.equal({}.has_key("toString"), false);
+      assert.equal({}.has_key("size"), false);
+    });
   });
 
   describe(".has_value", function () {
