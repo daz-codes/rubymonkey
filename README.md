@@ -88,6 +88,16 @@ Converts the number to a string.
 (42).to_s;  // "42"
 ```
 
+## `number.to_s_(base)`
+
+Converts the number to a string in the given base, from 2 to 36, like Ruby's `to_s(base)`.
+
+```javascript
+(8).to_s_(8);      // "10"
+(255).to_s_(2);    // "11111111"
+(255).to_s_(16);   // "ff"
+```
+
 ## `number.next`
 
 Returns the next integer.
@@ -123,10 +133,20 @@ Returns the largest integer less than or equal to the number.
 
 ## `number.digits`
 
-Returns an array of the digits of the number.
+Returns an array of the digits of the number, last digit first, as Ruby's `digits` does. Throws a `RangeError` for a negative number.
 
 ```javascript
-(123).digits;  // [1, 2, 3]
+(123).digits;  // [3, 2, 1]
+(0).digits;    // [0]
+```
+
+## `number.digits_(base)`
+
+Like `digits`, but in the given base.
+
+```javascript
+(64).digits_(8);    // [0, 0, 1]
+(255).digits_(16);  // [15, 15]
 ```
 
 ## `number.factors`
@@ -431,7 +451,7 @@ Returns the quotient of the number divided by n.
 
 Like Ruby, rubymonkey's string methods count characters, so an emoji counts as one character. JavaScript itself counts most emoji as two, so `"hi😀".length` is `4`, but `"hi😀".size` is `3`.
 
-This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `delete`, `squeeze`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
+This applies to `size`, `reverse`, `chars`, `first`, `last`, `first_`, `last_`, `from`, `to`, `delete`, `squeeze`, `tr`, `chop`, `upcase_first`, `downcase_first`, `index` and `rindex`. None of them split an emoji in half.
 
 ```javascript
 "hi😀".size;          // 3   ("hi😀".length is 4)
@@ -512,6 +532,15 @@ Removes leading, trailing, and multiple consecutive spaces.
 "  Hello    world   ".squish;  // "Hello world"
 ```
 
+## `string.chop`
+Removes the last character, as Ruby's `chop` does. A `\r\n` at the end is removed as one.
+
+```javascript
+"105".chop;       // "10"
+"line\r\n".chop;  // "line"
+"hi😀".chop;      // "hi"
+```
+
 ## `string.squeeze`
 Collapses each run of the same character into one, as Ruby's `squeeze` does.
 
@@ -586,6 +615,22 @@ Returns the number of times substring appears in the string.
 
 ```javascript
 "hello world".count("l");  // 3
+```
+
+## `string.tr(from, to)`
+Replaces each character in `from` with the character in the same place in `to`, as Ruby's `tr` does. `from` and `to` follow the same rules as [`delete`](#stringdeleteselectors) selectors:
+
+- Ranges work: `"a-y"`.
+- If `to` is shorter than `from`, its last character is used for the rest.
+- A leading `^` in `from` replaces every character not listed with the last character of `to`.
+- An empty `to` deletes the characters instead.
+
+```javascript
+"105".tr("0", "2");         // "125"
+"hello".tr("el", "ip");     // "hippo"
+"hello".tr("a-y", "b-z");   // "ifmmp"
+"hello".tr("^l", "*");      // "**ll*"
+"hello".tr("l", "");        // "heo"
 ```
 
 ## `string.delete(...selectors)`
@@ -852,20 +897,23 @@ Converts the array into a string joined by /.
 
 ### `array.any(func?)`
 
-Returns true if at least one element satisfies func, or if the array is not empty.
+Returns true if at least one element satisfies func. Without func, returns true if any element is truthy the Ruby way: everything except `null`, `undefined` and `false` counts, including `0` and `""`.
 
 ```javascript
 [1, 2, 3].any(x => x > 2); // true
 [].any(); // false
+[null, false].any(); // false
+[null, 0].any(); // true
 ```
 
 ### `array.one(func?)`
 
-Returns true if exactly one element satisfies func.
+Returns true if exactly one element satisfies func. Without func, returns true if exactly one element is truthy the Ruby way (anything except `null`, `undefined` and `false`).
 
 ```javascript
 [1, 2, 3].one(x => x > 2); // true
 [1, 2, 3, 4].one(x => x > 2); // false
+[null, 1].one(); // true
 ```
 
 ### `array.sum`

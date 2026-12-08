@@ -71,8 +71,8 @@ describe("factors", function () {
 });
 
 describe("digits", function () {
-  it("should return an array of the digits of the number", function () {
-    assert.deepEqual(n.digits, [2, 9]);
+  it("should return the digits of the number, last digit first, like Ruby", function () {
+    assert.deepEqual(n.digits, [9, 2]);
   });
 });
 
@@ -177,8 +177,36 @@ describe("digits edge cases", function () {
   it("should return [0] for 0", function () {
     assert.deepEqual((0).digits, [0]);
   });
-  it("should return digits for a negative number", function () {
-    assert.deepEqual((-123).digits, [1, 2, 3]);
+  it("should throw for a negative number, like Ruby", function () {
+    assert.throws(() => (-123).digits, RangeError);
+  });
+  it("should throw for a number that is not an integer", function () {
+    assert.throws(() => (12.5).digits, TypeError);
+  });
+});
+
+describe("digits_", function () {
+  it("should return the digits in the given base, last digit first", function () {
+    assert.deepEqual((64).digits_(8), [0, 0, 1]);
+    assert.deepEqual((255).digits_(16), [15, 15]);
+    assert.deepEqual((123).digits_(), [3, 2, 1]);
+  });
+  it("should throw for a base below 2", function () {
+    assert.throws(() => (5).digits_(1), RangeError);
+  });
+});
+
+describe("to_s_", function () {
+  it("should write the number in the given base", function () {
+    assert.equal((8).to_s_(8), "10");
+    assert.equal((255).to_s_(2), "11111111");
+    assert.equal((255).to_s_(16), "ff");
+    assert.equal((-255).to_s_(16), "-ff");
+    assert.equal((42).to_s_(), "42");
+  });
+  it("should throw for a base outside 2 to 36", function () {
+    assert.throws(() => (5).to_s_(1), RangeError);
+    assert.throws(() => (5).to_s_(37), RangeError);
   });
 });
 

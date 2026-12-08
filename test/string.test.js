@@ -468,3 +468,47 @@ describe("squeeze and squeeze_", function () {
     assert.throws(() => "aa".squeeze_(1), TypeError);
   });
 });
+
+describe("chop", function () {
+  it("removes the last character", function () {
+    assert.strictEqual("105".chop, "10");
+    assert.strictEqual("a".chop, "");
+    assert.strictEqual("".chop, "");
+  });
+  it("removes \\r\\n together, like Ruby", function () {
+    assert.strictEqual("line\r\n".chop, "line");
+    assert.strictEqual("line\n".chop, "line");
+  });
+  it("removes an emoji whole", function () {
+    assert.strictEqual("hi😀".chop, "hi");
+  });
+});
+
+describe("tr", function () {
+  it("replaces each character in from with the matching one in to", function () {
+    assert.strictEqual("105".tr("0", "2"), "125");
+    assert.strictEqual("hello".tr("el", "ip"), "hippo");
+  });
+  it("supports ranges", function () {
+    assert.strictEqual("hello".tr("a-y", "b-z"), "ifmmp");
+  });
+  it("repeats the last character of to when to is shorter", function () {
+    assert.strictEqual("hello".tr("a-y", "x"), "xxxxx");
+  });
+  it("replaces every character not listed when from starts with ^", function () {
+    assert.strictEqual("hello".tr("^l", "*"), "**ll*");
+  });
+  it("deletes the characters when to is empty", function () {
+    assert.strictEqual("hello".tr("l", ""), "heo");
+  });
+  it("treats an emoji as one character", function () {
+    assert.strictEqual("a😀b".tr("😀", "x"), "axb");
+    assert.strictEqual("ab".tr("a", "😀"), "😀b");
+  });
+  it("throws a RangeError for a backwards range", function () {
+    assert.throws(() => "abc".tr("z-a", "x"), RangeError);
+  });
+  it("throws a TypeError when from or to is not a string", function () {
+    assert.throws(() => "abc".tr(0, "2"), TypeError);
+  });
+});

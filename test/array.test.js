@@ -117,6 +117,24 @@ describe("any", function () {
   it("should return false if a function is not provided but the array is empty", function () {
     assert.equal([].any(), false);
   });
+  it("without a function, should only count elements Ruby treats as true", function () {
+    assert.equal([null, false, undefined].any(), false);
+    assert.equal([null, 0].any(), true);
+    assert.equal([""].any(), true);
+  });
+});
+
+describe("one", function () {
+  it("should return true if exactly one item returns true for the function", function () {
+    assert.equal([1, 2, 3].one((n) => n > 2), true);
+    assert.equal([1, 2, 3].one((n) => n > 1), false);
+  });
+  it("without a function, should count only elements Ruby treats as true", function () {
+    assert.equal([null, 1].one(), true);
+    assert.equal([null, false].one(), false);
+    assert.equal([1, 2].one(), false);
+    assert.equal([0, null].one(), true);
+  });
 });
 
 describe("reject", function () {
