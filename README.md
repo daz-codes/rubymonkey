@@ -524,6 +524,16 @@ Lowercases only the first character of the string.
 
 "Hello World".downcase_first;  // "hello World"
 
+## `string.strip`, `string.lstrip`, `string.rstrip`
+
+Remove whitespace from both ends (`strip`), the start (`lstrip`) or the end (`rstrip`) of the string. Like Ruby, whitespace means spaces, tabs, newlines, vertical tabs, form feeds, carriage returns and null characters. Unlike JavaScript's `trim`, other Unicode spaces such as the non-breaking space are kept.
+
+```javascript
+"  hello world \n".strip;  // "hello world"
+"  hello  ".lstrip;        // "hello  "
+"  hello  ".rstrip;        // "  hello"
+```
+
 ## `string.squish`
 
 Removes leading, trailing, and multiple consecutive spaces.

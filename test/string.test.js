@@ -94,6 +94,37 @@ describe("squish", function () {
   });
 });
 
+describe("strip", function () {
+  it("removes leading and trailing whitespace", function () {
+    assert.equal("  hello world \n".strip, "hello world");
+  });
+  it("removes tabs, newlines, vertical tabs, form feeds, carriage returns and nulls", function () {
+    assert.equal("\0\t\n\v\f\r x \0\t\n\v\f\r ".strip, "x");
+  });
+  it("keeps whitespace inside the string", function () {
+    assert.equal("  a   b  ".strip, "a   b");
+  });
+  it("does not remove non-breaking spaces, like Ruby", function () {
+    assert.equal(" x ".strip, " x ");
+  });
+  it("returns an empty string for an empty or all-whitespace string", function () {
+    assert.equal("".strip, "");
+    assert.equal(" \t\n".strip, "");
+  });
+});
+
+describe("lstrip", function () {
+  it("removes only leading whitespace", function () {
+    assert.equal("\0 \t x \n".lstrip, "x \n");
+  });
+});
+
+describe("rstrip", function () {
+  it("removes only trailing whitespace", function () {
+    assert.equal(" \t x \0\n".rstrip, " \t x");
+  });
+});
+
 describe("isBlank", function () {
   it("returns true if the string is empty", function () {
     assert.equal("".isBlank, true);
