@@ -159,7 +159,7 @@ Returns an array of all factors of the number.
 
 ## `number.prime`
 
-Checks if the number is prime.
+Checks if the number is prime. Throws a `TypeError` for a number that isn't an integer, as Ruby does.
 
 ```javascript
 (7).prime;  // true

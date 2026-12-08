@@ -210,6 +210,20 @@ describe("to_s_", function () {
   });
 });
 
+describe("prime", function () {
+  it("should give the same answer as isPrime", function () {
+    assert.strictEqual((7).prime, true);
+    assert.strictEqual((9).prime, false);
+    assert.strictEqual((2).prime, true);
+    assert.strictEqual((1).prime, false);
+  });
+  it("should throw a TypeError for a number that is not an integer, like Ruby", function () {
+    assert.throws(() => (2.5).isPrime, TypeError);
+    assert.throws(() => (7.5).prime, TypeError);
+    assert.throws(() => NaN.isPrime, TypeError);
+  });
+});
+
 describe("isPrime edge cases", function () {
   it("should return false for numbers less than 2", function () {
     assert.equal((0).isPrime, false);
