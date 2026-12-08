@@ -996,6 +996,24 @@ Returns all possible combinations of n elements. Elements that are arrays stay w
 [1, 2, 3].combination(4);         // []
 ```
 
+### `array.repeated_permutation(n)`
+
+Returns every ordered group of n elements, where elements can repeat, as Ruby's `repeated_permutation` does. It's the same as `product` with the array itself.
+
+```javascript
+["a", "b", "c"].repeated_permutation(2);
+// [["a","a"], ["a","b"], ["a","c"], ["b","a"], ["b","b"], ["b","c"], ["c","a"], ["c","b"], ["c","c"]]
+```
+
+### `array.repeated_combination(n)`
+
+Returns every group of n elements, where elements can repeat but order doesn't matter, as Ruby's `repeated_combination` does.
+
+```javascript
+["a", "b", "c"].repeated_combination(2);
+// [["a","a"], ["a","b"], ["a","c"], ["b","b"], ["b","c"], ["c","c"]]
+```
+
 ### `array.tally()`
 
 Counts occurrences of each unique element.

@@ -247,6 +247,50 @@ describe("Array.prototype.combination", () => {
   });
 });
 
+describe("repeated_permutation", () => {
+  it("should return every ordered group of n, with repeats", () => {
+    assert.deepStrictEqual(["a", "b", "c"].repeated_permutation(2), [
+      ["a", "a"], ["a", "b"], ["a", "c"],
+      ["b", "a"], ["b", "b"], ["b", "c"],
+      ["c", "a"], ["c", "b"], ["c", "c"],
+    ]);
+  });
+  it("should give the same result as product with the array itself", () => {
+    const arr = [1, 2, 3];
+    assert.deepStrictEqual(arr.repeated_permutation(3), arr.product(arr, arr));
+  });
+  it("should return one empty group for n = 0 and none for n < 0", () => {
+    assert.deepStrictEqual([1, 2].repeated_permutation(0), [[]]);
+    assert.deepStrictEqual([1, 2].repeated_permutation(-1), []);
+  });
+  it("should keep elements that are arrays intact", () => {
+    assert.deepStrictEqual([[0, 1]].repeated_permutation(2), [[[0, 1], [0, 1]]]);
+  });
+  it("should throw a TypeError when n is not a number", () => {
+    assert.throws(() => [1].repeated_permutation("2"), TypeError);
+  });
+});
+
+describe("repeated_combination", () => {
+  it("should return every group of n, with repeats, ignoring order", () => {
+    assert.deepStrictEqual(["a", "b", "c"].repeated_combination(2), [
+      ["a", "a"], ["a", "b"], ["a", "c"],
+      ["b", "b"], ["b", "c"],
+      ["c", "c"],
+    ]);
+  });
+  it("should return one empty group for n = 0 and none for n < 0", () => {
+    assert.deepStrictEqual([1, 2].repeated_combination(0), [[]]);
+    assert.deepStrictEqual([1, 2].repeated_combination(-1), []);
+  });
+  it("should return nothing for an empty array and n > 0", () => {
+    assert.deepStrictEqual([].repeated_combination(2), []);
+  });
+  it("should throw a TypeError when n is not a number", () => {
+    assert.throws(() => [1].repeated_combination("2"), TypeError);
+  });
+});
+
 // Test for `product`
 describe("Array.prototype.product", () => {
   it("should return all products of two arrays", () => {
